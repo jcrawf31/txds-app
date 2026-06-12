@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+  <title>Final Quote</title>
+</head>
+
+<body>
+
+<div class="page-wrapper">
+
+  <div class="background-card">
+    <div class="quote-card">
+
+      <!-- Header -->
+      <h1 class="page-title">FINAL QUOTE</h1>
+
+      <div class="final-quote-grid">
+
+        <!-- LEFT COLUMN: CLIENT DETAILS -->
+        <div class="client-details">
+
+          <h2 class="section-title">Client Details</h2>
+
+          <div class="detail-row">
+            <label>Client Name</label>
+            <div class="value client-name"></div>
+          </div>
+
+          <div class="detail-row">
+            <label>Client Address</label>
+            <div class="value client-address"></div>
+          </div>
+
+          <div class="detail-row">
+            <label>Client City</label>
+            <div class="value client-city"></div>
+          </div>
+
+          <div class="detail-row">
+            <label>Client State</label>
+            <div class="value client-state"></div>
+          </div>
+
+          <div class="detail-row">
+            <label>Client ZipCode</label>
+            <div class="value client-zip"></div>
+          </div>
+
+          <div class="detail-row">
+            <label>Client Phone Number</label>
+            <div class="value client-phone"></div>
+          </div>
+
+          <div class="detail-row">
+            <label>Client Email</label>
+            <div class="value client-email"></div>
+          </div>
+
+          <div class="detail-row">
+            <label>Material Cost</label>
+            <div class="value material-cost"></div>
+          </div>
+
+          <div class="detail-row">
+            <label>Labor</label>
+            <div class="value labor-cost"></div>
+          </div>
+
+          <div class="detail-row">
+            <label>Quote Date</label>
+            <div class="value quote-date"></div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN: JOB DETAILS -->
+        <div class="job-details">
+
+          <h2 class="section-title">Job Name</h2>
+          <div class="value job-name"></div>
+
+          <h2 class="section-title">Job Description</h2>
+          <div class="value job-description"></div>
+
+          <div class="photo-upload">
+            <div class="photo-circle">+</div>
+            <div class="photo-label">Add Photo</div>
+
+            <input 
+                type="file" 
+                class="photo-input" 
+                accept="image/*" 
+                multiple 
+                style="display:none"
+            />
+            </div>
+
+          <h2 class="section-title">Total Billed</h2>
+          <div class="value total-billed"></div>
+
+          <h2 class="section-title">Scheduled Start Date</h2>
+          <div class="value start-date"></div>
+
+          <h2 class="section-title">Scheduled End Date</h2>
+          <div class="value end-date"></div>
+
+        </div>
+
+      </div>
+
+      <!-- BUTTONS -->
+      <div class="final-buttons">
+        <button class="save-btn">Save</button>
+        <button class="save-send-btn">Save × Send</button>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script type="module">
+import { JobModel, JobStore } from "./jobModel.js";
+
+document.addEventListener("DOMContentLoaded", function () {
+
+  // -----------------------------
+  // Photo Upload Button
+  // -----------------------------
+  const addPhotoBtn = document.querySelector(".photo-upload");
+  const photoInput = document.querySelector(".photo-input");
+
+  addPhotoBtn.addEventListener("click", () => {
+    photoInput.click();
+  });
+
+  // -----------------------------
+  // Photo Upload + Preview Logic
+  // -----------------------------
+  const photoPreviewContainer = document.querySelector(".photo-preview-container");
+  let photos = JSON.parse(sessionStorage.getItem("photos")) || [];
+
+  // Re-render previews if returning to Page 4
+  photos.forEach(base64 => addPhotoPreview(base64));
+
+  photoInput.addEventListener("change", async (event) => {
+    const files = Array.from(event.target.files);
+
+    for (const file of files) {
+      const base64 = await fileToBase64(file);
+      photos.push(base64);
+      addPhotoPreview(base64);
+    }
+
+    sessionStorage.setItem("photos", JSON.stringify(photos));
+  });
+
+  function addPhotoPreview(base64) {
+    const img = document.createElement("img");
+    img.src = base64;
+    img.classList.add("photo-thumb");
+    photoPreviewContainer.appendChild(img);
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // -----------------------------
+  // Load data from previous pages
+  // -----------------------------
+  const page1 = JSON.parse(sessionStorage.getItem("page1")) || {};
+  const page2 = JSON.parse(sessionStorage.getItem("page2")) || {};
+  const page3 = JSON.parse(sessionStorage.getItem("page3")) || {};
+
+  const data = { ...page1, ...page2, ...page3 };
+
+  // Debug: confirm data is arriving
+  console.log("Page 4 data:", data);
+
+  // -----------------------------
+  // Populate UI fields
+  // -----------------------------
+  function set(selector, value) {
+    const el = document.querySelector(selector);
+    if (el) el.textContent = value || "";
+  }
+
+  // Client info
+  set(".client-name", data.clientName);
+  set(".client-address", data.clientAddress);
+  set(".client-city", data.clientCity);
+  set(".client-state", data.clientState);
+  set(".client-zip", data.clientZip);
+  set(".client-phone", data.clientPhone);
+  set(".client-email", data.clientEmail);
+
+  // Job info
+  set(".job-name", data.jobName);
+  set(".job-description", data.jobDescription);
+
+  // Materials + labor
+  set(".material-cost", formatCurrency(data.materialCost));
+  set(".labor-cost", formatCurrency(data.labor));
+
+  // Dates
+  set(".quote-date", data.quoteDate || new Date().toLocaleDateString());
+  set(".start-date", data.scheduledStartDate);
+  set(".end-date", data.scheduledEndDate);
+
+  // Total billed
+  const total = (data.materialCost || 0) + (data.labor || 0);
+  set(".total-billed", formatCurrency(total));
+
+  // -----------------------------
+  // Save Job (Save button)
+  // -----------------------------
+  document.querySelector(".save-btn").addEventListener("click", () => {
+    saveJob(data);
+  });
+
+  // Save + Send (same logic for now)
+  document.querySelector(".save-send-btn").addEventListener("click", () => {
+    saveJob(data);
+  });
+
+  // -----------------------------
+  // Create + Save Job
+  // -----------------------------
+  function saveJob(data) {
+
+    // ⭐ Add photos to job data
+    data.photos = photos;
+
+    const job = JobModel.create(data);
+    JobStore.add(job);
+
+    // Clear quote flow data
+    sessionStorage.removeItem("page1");
+    sessionStorage.removeItem("page2");
+    sessionStorage.removeItem("page3");
+    sessionStorage.removeItem("photos");
+
+    // Redirect to dashboard
+    window.location.href = "dashboard.html";
+  }
+
+  // -----------------------------
+  // Helpers
+  // -----------------------------
+  function formatCurrency(num) {
+    return Number(num || 0).toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD"
+    });
+  }
+
+});
+</script>
+
+
+
+</body>
+</html>

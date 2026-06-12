@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="dashboard.css" />
+  <title>Dashboard – Tech x Domestic Solutions</title>
+</head>
+
+<body>
+
+<div class="dashboard-wrapper">
+
+  <!-- HEADER -->
+  <header class="dashboard-header">
+  <div class="brand">
+    <img src="assets/logo.png" class="logo" alt="Tech x Domestic Solutions Logo" />
+    <h1>Tech x Domestic Solutions</h1>
+  </div>
+
+  <div class="header-actions">
+    <button class="primary-btn new-client-btn">New Client</button>
+    <button class="secondary-btn existing-client-btn">Existing Client</button>
+  </div>
+</header>
+
+
+  <!-- STATUS CARDS -->
+  <section class="status-cards">
+    <div class="status-card pending">
+      <h3>Pending Jobs</h3>
+      <div class="status-number pending-count">0</div>
+    </div>
+
+    <div class="status-card scheduled">
+      <h3>Scheduled Jobs</h3>
+      <div class="status-number scheduled-count">0</div>
+    </div>
+
+    <div class="status-card completed">
+      <h3>Recently Completed</h3>
+      <div class="status-number completed-count">0</div>
+    </div>
+  </section>
+
+  <!-- JOBS TABLE -->
+  <section class="jobs-section">
+    <h2 class="section-title">Jobs</h2>
+
+    <table class="jobs-table">
+      <thead>
+        <tr>
+            <th>Job ID</th>
+            <th>Client Name</th>
+            <th>City</th>
+            <th>State</th>
+            <th>Status</th>
+            <th>Job</th>
+            <th>Material Cost</th>
+            <th>Material Markup</th> <!-- NEW COLUMN -->
+            <th>Labor</th>
+            <th>Total</th>
+            <th>Scheduled End Date</th>
+  </tr>
+</thead>
+
+      <tbody class="jobs-table-body">
+        <!-- Rows populated by JS -->
+      </tbody>
+    </table>
+  </section>
+
+  <!-- MONTHLY INCOME -->
+  <section class="income-section">
+    <h2 class="section-title">Monthly Income</h2>
+
+    <canvas id="incomeChart"></canvas>
+
+    <div class="income-summary">
+      <div>Today's Date: <span class="today-date"></span></div>
+      <div>Total Income – Month to Date: <span class="mtd-income"></span></div>
+    </div>
+  </section>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script type="module" src="dashboard.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const newClientBtn = document.querySelector(".new-client-btn");
+
+  if (newClientBtn) {
+    newClientBtn.addEventListener("click", () => {
+      window.location.href = "quote-basic-details.html";
+    });
+  }
+});
+</script>
+</body>
+</html>

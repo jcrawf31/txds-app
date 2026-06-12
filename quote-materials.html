@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+  <title>New Quote – Materials</title>
+</head>
+
+<body>
+
+  <div class="page-wrapper">
+
+    <div class="background-card">
+      <div class="quote-card">
+
+        <!-- Header -->
+        <h1 class="page-title">NEW QUOTE</h1>
+
+        <!-- Step Indicator -->
+        <div class="steps">
+          <div class="step-item">
+            <div class="step-circle">1</div>
+            <div class="step-label">Basic Details</div>
+          </div>
+
+          <div class="step-item active">
+            <div class="step-circle">2</div>
+            <div class="step-label">Materials</div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-circle">3</div>
+            <div class="step-label">Labor</div>
+          </div>
+        </div>
+
+        <!-- MATERIALS TABLE -->
+        <h2 class="section-title">Materials</h2>
+
+        <div class="materials-table">
+
+          <!-- HEADER -->
+          <div class="materials-header">
+            <div>Item</div>
+            <div>Description</div>
+            <div>Qty</div>
+            <div>Unit Cost</div>
+            <div>Item Cost</div>
+          </div>
+
+          <!-- ROWS -->
+          <div class="materials-row">
+            <input type="text" placeholder="Item Name" />
+            <input type="text" placeholder="Item Description" />
+            <input type="number" class="qty-input" placeholder="0" />
+            <input type="text" class="unit-input" placeholder="$0.00" />
+            <input type="text" class="item-cost" placeholder="$0.00" readonly />
+          </div>
+
+          <div class="materials-row">
+            <input type="text" placeholder="Item Name" />
+            <input type="text" placeholder="Item Description" />
+            <input type="number" class="qty-input" placeholder="0" />
+            <input type="text" class="unit-input" placeholder="$0.00" />
+            <input type="text" class="item-cost" placeholder="$0.00" readonly />
+          </div>
+
+          <div class="materials-row">
+            <input type="text" placeholder="Item Name" />
+            <input type="text" placeholder="Item Description" />
+            <input type="number" class="qty-input" placeholder="0" />
+            <input type="text" class="unit-input" placeholder="$0.00" />
+            <input type="text" class="item-cost" placeholder="$0.00" readonly />
+          </div>
+
+          <!-- ADD ROW BUTTON -->
+          <button class="add-row-btn">+ Add Row</button>
+        </div>
+
+        <!-- MARKUP SECTION -->
+        <div class="markup-section">
+          <h3>Material Mark Up</h3>
+
+          <label><input type="radio" name="markup" value="0"> 0%</label>
+          <label><input type="radio" name="markup" value="10"> 10%</label>
+          <label><input type="radio" name="markup" value="15"> 15%</label>
+        </div>
+
+        <!-- TAX SECTION -->
+        <div class="tax-section">
+          <h3>Estimated Tax Rate</h3>
+
+          <label><input type="radio" name="tax" value="toledo"> Toledo, OH</label>
+          <label><input type="radio" name="tax" value="temperance"> Temperance, MI</label>
+        </div>
+
+        <!-- TOTALS -->
+        <div class="totals-section">
+          <div class="total-line">
+            <label>Total Billed to Client</label>
+            <input type="text" class="total-billed-input" placeholder="Material Cost × Mark Up" readonly />
+          </div>
+
+          <div class="total-line">
+            <label>Total Material Cost (to expense)</label>
+            <input type="text" class="total-expense-input" placeholder="Material Cost" readonly />
+          </div>
+        </div>
+
+        <!-- Continue Button -->
+        <button class="continue-btn">Save × Continue</button>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- JAVASCRIPT -->
+  <script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  const table = document.querySelector('.materials-table');
+  const addButton = document.querySelector('.add-row-btn');
+
+  /* -------------------------------------------------------
+     FORMAT CURRENCY
+  ------------------------------------------------------- */
+  function formatCurrency(value) {
+    return value.toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: 2
+    });
+  }
+
+  /* -------------------------------------------------------
+     GET MARKUP RATE
+  ------------------------------------------------------- */
+  function getMarkupRate() {
+    const selected = document.querySelector('input[name="markup"]:checked');
+    return selected ? parseFloat(selected.value) / 100 : null;
+  }
+
+  /* -------------------------------------------------------
+     GET TAX RATE
+  ------------------------------------------------------- */
+  function getTaxRate() {
+    const selected = document.querySelector('input[name="tax"]:checked');
+    if (!selected) return null;
+
+    if (selected.value === "toledo") return 0.0775;
+    if (selected.value === "temperance") return 0.06;
+
+    return null;
+  }
+
+  /* -------------------------------------------------------
+     SUM ALL ITEM COSTS
+  ------------------------------------------------------- */
+  function getTotalItemCost() {
+    let total = 0;
+    document.querySelectorAll('.item-cost').forEach(input => {
+      const numeric = parseFloat(input.value.replace(/[^0-9.-]+/g, "")) || 0;
+      total += numeric;
+    });
+    return total;
+  }
+
+  /* -------------------------------------------------------
+     UPDATE TOTALS
+  ------------------------------------------------------- */
+  function updateTotals() {
+    const totalItemCost = getTotalItemCost();
+    const markupRate = getMarkupRate();
+    const taxRate = getTaxRate();
+
+    const billedInput = document.querySelector('.total-billed-input');
+    const expenseInput = document.querySelector('.total-expense-input');
+
+    if (expenseInput) expenseInput.value = formatCurrency(totalItemCost);
+
+    if (markupRate === null || taxRate === null) {
+      if (billedInput) billedInput.value = "";
+      return;
+    }
+
+    const billed = totalItemCost * (1 + markupRate + taxRate);
+    if (billedInput) billedInput.value = formatCurrency(billed);
+  }
+
+  /* -------------------------------------------------------
+     ATTACH CALCULATION LOGIC TO A ROW
+  ------------------------------------------------------- */
+  function attachCalculation(row) {
+    const qty = row.querySelector('.qty-input');
+    const unit = row.querySelector('.unit-input');
+    const cost = row.querySelector('.item-cost');
+
+    function calculate() {
+      const q = parseFloat(qty.value) || 0;
+      const u = parseFloat(unit.value.replace(/[^0-9.-]+/g, "")) || 0;
+      const raw = q * u;
+      cost.value = formatCurrency(raw);
+      updateTotals();
+    }
+
+    qty.addEventListener('input', calculate);
+    unit.addEventListener('input', calculate);
+
+    unit.addEventListener('blur', () => {
+      const numeric = parseFloat(unit.value.replace(/[^0-9.-]+/g, "")) || 0;
+      unit.value = formatCurrency(numeric);
+    });
+  }
+
+  /* -------------------------------------------------------
+     INITIALIZE EXISTING ROWS
+  ------------------------------------------------------- */
+  document.querySelectorAll('.materials-row').forEach(attachCalculation);
+
+  /* -------------------------------------------------------
+     ADD ROW BUTTON
+  ------------------------------------------------------- */
+  addButton.addEventListener('click', function () {
+    const newRow = document.createElement('div');
+    newRow.classList.add('materials-row');
+
+    newRow.innerHTML = `
+      <input type="text" placeholder="Item Name" />
+      <input type="text" placeholder="Item Description" />
+      <input type="number" class="qty-input" placeholder="0" />
+      <input type="text" class="unit-input" placeholder="$0.00" />
+      <input type="text" class="item-cost" placeholder="$0.00" readonly />
+    `;
+
+    table.insertBefore(newRow, addButton);
+    attachCalculation(newRow);
+    updateTotals();
+  });
+
+  /* -------------------------------------------------------
+     LISTEN FOR MARKUP + TAX CHANGES
+  ------------------------------------------------------- */
+  document.querySelectorAll('input[name="markup"]').forEach(r => {
+    r.addEventListener('change', updateTotals);
+  });
+
+  document.querySelectorAll('input[name="tax"]').forEach(r => {
+    r.addEventListener('change', updateTotals);
+  });
+
+  /* -------------------------------------------------------
+     SAVE PAGE 2 DATA (NEW SYSTEM)
+  ------------------------------------------------------- */
+  document.querySelector(".continue-btn").addEventListener("click", () => {
+
+    const materialCost = parseFloat(
+      document.querySelector(".total-expense-input").value.replace(/[^0-9.-]+/g, "")
+    ) || 0;
+
+    const markupRate = getMarkupRate() || 0;
+
+    const data = {
+      materialCost: materialCost,
+      materialMarkup: markupRate
+    };
+
+    sessionStorage.setItem("page2", JSON.stringify(data));
+    window.location.href = "quote-labor.html";
+  });
+
+});
+</script>
+
+
+</body>
+</html>

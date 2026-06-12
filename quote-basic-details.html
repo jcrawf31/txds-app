@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+  <title>New Quote – Basic Details</title>
+</head>
+
+<body>
+
+  <div class="page-wrapper">
+
+    <div class="background-card">
+      <div class="quote-card">
+
+        <!-- Header -->
+        <h1 class="page-title">NEW QUOTE</h1>
+
+        <!-- Step Indicator -->
+        <div class="steps">
+          <div class="step-item active">
+            <div class="step-circle">1</div>
+            <div class="step-label">Basic Details</div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-circle">2</div>
+            <div class="step-label">Materials</div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-circle">3</div>
+            <div class="step-label">Labor</div>
+          </div>
+        </div>
+
+        <!-- Two Column Layout -->
+        <div class="two-column">
+
+          <!-- LEFT COLUMN — CLIENT + JOB DETAILS -->
+          <div class="left-column">
+            <h2 class="section-title">Client Details</h2>
+
+            <div class="input-group">
+              <label>Client Name</label>
+              <input type="text" class="client-name-input" placeholder="Enter Full Name" />
+            </div>
+
+            <div class="input-group">
+              <label>Client Address</label>
+              <input type="text" class="client-address-input" placeholder="Enter Client Address" />
+            </div>
+
+            <div class="input-group">
+              <label>Client City</label>
+              <input type="text" class="client-city-input" placeholder="Enter Client City" />
+            </div>
+
+            <div class="input-group">
+              <label>Client State</label>
+              <input type="text" class="client-state-input" placeholder="Enter Client State" />
+            </div>
+
+            <div class="input-group">
+              <label>Client ZipCode</label>
+              <input type="text" class="client-zip-input" placeholder="Enter Client ZipCode" />
+            </div>
+
+            <div class="input-group">
+              <label>Client Phone Number</label>
+              <input type="text" class="client-phone-input" placeholder="(XXX) XXX-XXXX" />
+            </div>
+
+            <div class="input-group">
+              <label>Client Email</label>
+              <input type="email" class="client-email-input" placeholder="Enter Client Email" />
+            </div>
+
+            <div class="input-group">
+              <label>Job Name</label>
+              <input type="text" class="job-name-input" placeholder="Enter Job Name" />
+            </div>
+
+            <div class="input-group">
+              <label>Job Description</label>
+              <textarea class="job-description-input" placeholder="Enter Job Description"></textarea>
+            </div>
+
+          </div> <!-- end left-column -->
+
+        </div> <!-- end two-column -->
+
+        <!-- Continue Button -->
+        <button class="continue-btn">Save × Continue</button>
+
+      </div> <!-- end quote-card -->
+    </div> <!-- end background-card -->
+
+  </div> <!-- end page-wrapper -->
+
+  <!-- SAVE LOGIC -->
+  <script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  const continueBtn = document.querySelector(".continue-btn");
+
+  // ⭐ Auto-format phone number as (XXX) XXX-XXXX
+  const phoneInput = document.querySelector(".client-phone-input");
+  phoneInput.addEventListener("input", function (e) {
+    let value = e.target.value.replace(/\D/g, "");
+
+    if (value.length > 10) value = value.slice(0, 10);
+
+    if (value.length > 6) {
+      e.target.value = `(${value.slice(0,3)}) ${value.slice(3,6)}-${value.slice(6)}`;
+    } else if (value.length > 3) {
+      e.target.value = `(${value.slice(0,3)}) ${value.slice(3)}`;
+    } else if (value.length > 0) {
+      e.target.value = `(${value}`;
+    }
+  });
+
+  // ⭐ Save Page 1 data into sessionStorage
+  continueBtn.addEventListener("click", () => {
+    const data = {
+      clientName: document.querySelector(".client-name-input").value,
+      clientAddress: document.querySelector(".client-address-input").value,
+      clientCity: document.querySelector(".client-city-input").value,
+      clientState: document.querySelector(".client-state-input").value,
+      clientZip: document.querySelector(".client-zip-input").value,
+      clientPhone: document.querySelector(".client-phone-input").value,
+      clientEmail: document.querySelector(".client-email-input").value,
+      jobName: document.querySelector(".job-name-input").value,
+      jobDescription: document.querySelector(".job-description-input").value
+    };
+
+    sessionStorage.setItem("page1", JSON.stringify(data));
+    window.location.href = "quote-materials.html";
+  });
+
+});
+  </script>
+
+</body>
+</html>

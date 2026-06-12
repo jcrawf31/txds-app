@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+  <title>New Quote – Labor</title>
+</head>
+
+<body>
+
+<div class="page-wrapper">
+
+  <div class="background-card">
+    <div class="quote-card">
+
+      <!-- Header -->
+      <h1 class="page-title">NEW QUOTE</h1>
+
+      <!-- Step Indicator -->
+      <div class="steps">
+        <div class="step-item">
+          <div class="step-circle">1</div>
+          <div class="step-label">Basic Details</div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-circle">2</div>
+          <div class="step-label">Materials</div>
+        </div>
+
+        <div class="step-item active">
+          <div class="step-circle">3</div>
+          <div class="step-label">Labor</div>
+        </div>
+      </div>
+
+      <!-- LABOR SECTION -->
+      <h2 class="section-title">Labor / Logistics</h2>
+
+      <div class="labor-section">
+
+        <div class="input-group">
+          <label>Estimated Labor (Hours)</label>
+          <input type="number" class="labor-hours-input" placeholder="Enter Estimated Hours" />
+        </div>
+
+        <div class="input-group">
+          <label>Pay Rate</label>
+          <input type="text" class="pay-rate-input" placeholder="$0.00" />
+        </div>
+
+        <div class="input-group">
+          <label>Travel Fee Amount</label>
+          <input type="text" class="travel-fee-amount-input" placeholder="$0.00" />
+        </div>
+
+        <div class="input-group">
+          <label>Total Labor</label>
+          <input type="text" class="labor-total-input" placeholder="$0.00" readonly />
+        </div>
+
+        <div class="date-row">
+
+          <div class="input-group">
+            <label>Quote Date</label>
+            <input type="text" class="quote-date-input" placeholder="mm/dd/yyyy" />
+          </div>
+
+          <div class="input-group">
+            <label>Scheduled Start Date</label>
+            <input type="text" class="start-date-input" placeholder="mm/dd/yyyy" />
+          </div>
+
+          <div class="input-group">
+            <label>Scheduled End Date</label>
+            <input type="text" class="end-date-input" placeholder="mm/dd/yyyy" />
+          </div>
+
+        </div>
+
+        <!-- Continue Button -->
+        <button class="continue-btn">Save × Continue</button>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  // Grab date inputs
+  const quoteDateInput = document.querySelector(".quote-date-input");
+  const startDateInput = document.querySelector(".start-date-input");
+  const endDateInput = document.querySelector(".end-date-input");
+
+  // Auto‑format dates as mm/dd/yyyy
+  function attachDateFormatter(input) {
+    input.addEventListener("input", function (e) {
+      let value = e.target.value.replace(/\D/g, "");
+
+      if (value.length > 8) value = value.slice(0, 8);
+
+      if (value.length > 4) {
+        e.target.value = `${value.slice(0,2)}/${value.slice(2,4)}/${value.slice(4)}`;
+      } else if (value.length > 2) {
+        e.target.value = `${value.slice(0,2)}/${value.slice(2)}`;
+      } else {
+        e.target.value = value;
+      }
+    });
+  }
+
+  attachDateFormatter(quoteDateInput);
+  attachDateFormatter(startDateInput);
+  attachDateFormatter(endDateInput);
+
+  // Currency formatting
+  function formatCurrency(value) {
+    return value.toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: 2
+    });
+  }
+
+  function attachCurrencyFormatter(input) {
+    input.addEventListener("blur", () => {
+      const numeric = parseFloat(input.value.replace(/[^0-9.-]+/g, "")) || 0;
+      input.value = formatCurrency(numeric);
+    });
+  }
+
+  attachCurrencyFormatter(document.querySelector(".pay-rate-input"));
+  attachCurrencyFormatter(document.querySelector(".travel-fee-amount-input"));
+
+  // Labor total calculation
+  function calculateLaborTotal() {
+    const hoursInput = document.querySelector(".labor-hours-input");
+    const payRateInput = document.querySelector(".pay-rate-input");
+    const feeInput = document.querySelector(".travel-fee-amount-input");
+    const laborTotalInput = document.querySelector(".labor-total-input");
+
+    const hours = parseFloat(hoursInput.value) || 0;
+    const rate = parseFloat(payRateInput.value.replace(/[^0-9.-]+/g, "")) || 0;
+    const fee = parseFloat(feeInput.value.replace(/[^0-9.-]+/g, "")) || 0;
+
+    if (hours > 0 && rate > 0) {
+      const total = (hours * rate) + fee;
+      laborTotalInput.value = formatCurrency(total);
+    } else {
+      laborTotalInput.value = "$0.00";
+    }
+  }
+
+  document.querySelector(".labor-hours-input").addEventListener("input", calculateLaborTotal);
+  document.querySelector(".pay-rate-input").addEventListener("input", calculateLaborTotal);
+  document.querySelector(".pay-rate-input").addEventListener("blur", calculateLaborTotal);
+  document.querySelector(".travel-fee-amount-input").addEventListener("input", calculateLaborTotal);
+  document.querySelector(".travel-fee-amount-input").addEventListener("blur", calculateLaborTotal);
+
+  // ⭐ SAVE PAGE 3 DATA (NEW SYSTEM)
+  document.querySelector(".continue-btn").addEventListener("click", () => {
+
+    const laborTotal = parseFloat(
+      document.querySelector(".labor-total-input").value.replace(/[^0-9.-]+/g, "")
+    ) || 0;
+
+    const travelFee = parseFloat(
+      document.querySelector(".travel-fee-amount-input").value.replace(/[^0-9.-]+/g, "")
+    ) || 0;
+
+    const data = {
+      labor: laborTotal,
+      travelFee: travelFee,
+      quoteDate: quoteDateInput.value,
+      scheduledStartDate: startDateInput.value,
+      scheduledEndDate: endDateInput.value
+    };
+
+    sessionStorage.setItem("page3", JSON.stringify(data));
+    window.location.href = "quote-final.html";
+  });
+
+});
+</script>
+
+
+</body>
+</html>
