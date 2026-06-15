@@ -1,11 +1,35 @@
-import { JobStore } from "./jobModel.js";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-document.addEventListener("DOMContentLoaded", function () {
+const supabase = createClient(
+  "https://haofevubmgoanhixshvc.supabase.co",
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhhb2ZldnVibWdvYW5oaXhzaHZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEyMjM4MzcsImV4cCI6MjA5Njc5OTgzN30.3wBQIt6JJJW77gFZftMMLCfjzu1C0KxTwDfhVlEhl_U"
+);
+
+document.addEventListener("DOMContentLoaded", async function () {
 
   // ---------------------------------------------------------
-  // LOAD JOBS FROM JOBSTORE
+  // AUTH CHECK
   // ---------------------------------------------------------
-  const jobs = JobStore.getAll();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  // ---------------------------------------------------------
+  // FETCH JOBS FROM SUPABASE
+  // ---------------------------------------------------------
+  const { data: jobs, error } = await supabase
+    .from("jobs")
+    .select("*")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Supabase fetch error:", error);
+    return;
+  }
 
   // ---------------------------------------------------------
   // POPULATE JOBS TABLE
@@ -17,20 +41,19 @@ document.addEventListener("DOMContentLoaded", function () {
     const row = document.createElement("tr");
 
     row.innerHTML = `
-      <td>${job.jobId}</td>
+      <td>${job.id}</td>
       <td>${job.clientName}</td>
       <td>${job.clientCity}</td>
       <td>${job.clientState}</td>
-      <td>${job.status}</td>
+      <td>${job.status || "Pending"}</td>
       <td>${job.jobName}</td>
       <td>${formatCurrency(job.materialCost)}</td>
       <td>${formatPercent(job.materialMarkup)}</td>
       <td>${formatCurrency(job.labor)}</td>
-      <td>${formatCurrency(job.total)}</td>
+      <td>${formatCurrency(job.totalBilled)}</td>
       <td>${job.scheduledEndDate || ""}</td>
     `;
 
-    // Click → Job Details Page
     row.addEventListener("click", () => {
       localStorage.setItem("selectedJob", JSON.stringify(job));
       window.location.href = "job-details.html";
@@ -78,7 +101,7 @@ document.addEventListener("DOMContentLoaded", function () {
     return d.getMonth() === month && d.getFullYear() === year;
   });
 
-  const mtdIncome = monthJobs.reduce((sum, j) => sum + j.total, 0);
+  const mtdIncome = monthJobs.reduce((sum, j) => sum + j.totalBilled, 0);
   document.querySelector(".mtd-income").textContent = formatCurrency(mtdIncome);
 
   // ---------------------------------------------------------
@@ -89,7 +112,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const dailyTotals = {};
   monthJobs.forEach(job => {
     const d = new Date(job.scheduledEndDate).getDate();
-    dailyTotals[d] = (dailyTotals[d] || 0) + job.total;
+    dailyTotals[d] = (dailyTotals[d] || 0) + job.totalBilled;
   });
 
   const labels = Array.from({ length: 31 }, (_, i) => i + 1);
@@ -120,7 +143,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // HELPERS
   // ---------------------------------------------------------
   function formatCurrency(num) {
-    return num.toLocaleString("en-US", {
+    return Number(num || 0).toLocaleString("en-US", {
       style: "currency",
       currency: "USD"
     });
