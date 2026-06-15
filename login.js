@@ -1,5 +1,6 @@
-// Initialize Supabase
-const client = supabase.createClient(
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const client = createClient(
   "https://haofevubmgoanhixshvc.supabase.co",
   "sb_publishable_RU1tH-_WGHAH9VUYn_E3Vw_c0w6hSf0"
 );
