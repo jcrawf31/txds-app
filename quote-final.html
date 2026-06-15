@@ -123,7 +123,13 @@
 </div>
 
 <script type="module">
-import { JobModel, JobStore } from "./jobModel.js";
+  import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+  const supabase = createClient(
+    "https://haofevubmgoanhixshvc.supabase.co",
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhhb2ZldnVibWdvYW5oaXhzaHZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEyMjM4MzcsImV4cCI6MjA5Njc5OTgzN30.3wBQIt6JJJW77gFZftMMLCfjzu1C0KxTwDfhVlEhl_U"
+  );
+
 
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -205,7 +211,13 @@ document.addEventListener("DOMContentLoaded", function () {
   // Job info
   set(".job-name", data.jobName);
   set(".job-description", data.jobDescription);
-
+  function formatCurrency(num) {
+  return Number(num || 0).toLocaleString("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2
+  });
+}
   // Materials + labor
   set(".material-cost", formatCurrency(data.materialCost));
   set(".labor-cost", formatCurrency(data.labor));
@@ -231,16 +243,54 @@ document.addEventListener("DOMContentLoaded", function () {
     saveJob(data);
   });
 
-  // -----------------------------
+    // -----------------------------
   // Create + Save Job
   // -----------------------------
-  function saveJob(data) {
+  async function saveJob(data) {
 
-    // ⭐ Add photos to job data
+    // Add photos + total billed
     data.photos = photos;
+    data.totalBilled = (data.materialCost || 0) + (data.labor || 0);
 
-    const job = JobModel.create(data);
-    JobStore.add(job);
+    // Get logged-in user
+    const {
+      data: { user }
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      alert("You must be logged in to save a job.");
+      return;
+    }
+
+    // Insert into Supabase
+    const { error } = await supabase
+      .from("jobs")
+      .insert({
+        user_id: user.id,
+        clientName: data.clientName,
+        clientAddress: data.clientAddress,
+        clientCity: data.clientCity,
+        clientState: data.clientState,
+        clientZip: data.clientZip,
+        clientPhone: data.clientPhone,
+        clientEmail: data.clientEmail,
+        jobName: data.jobName,
+        jobDescription: data.jobDescription,
+        materialCost: data.materialCost,
+        labor: data.labor,
+        travelFee: data.travelFee,
+        quoteDate: data.quoteDate,
+        scheduledStartDate: data.scheduledStartDate,
+        scheduledEndDate: data.scheduledEndDate,
+        totalBilled: data.totalBilled,
+        photos: data.photos
+      });
+
+    if (error) {
+      console.error("Supabase insert error:", error);
+      alert("Could not save job.");
+      return;
+    }
 
     // Clear quote flow data
     sessionStorage.removeItem("page1");
@@ -252,18 +302,9 @@ document.addEventListener("DOMContentLoaded", function () {
     window.location.href = "dashboard.html";
   }
 
-  // -----------------------------
-  // Helpers
-  // -----------------------------
-  function formatCurrency(num) {
-    return Number(num || 0).toLocaleString("en-US", {
-      style: "currency",
-      currency: "USD"
-    });
-  }
-
-});
+}); // <-- THIS was missing
 </script>
+
 
 
 
